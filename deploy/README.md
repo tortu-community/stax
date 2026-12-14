@@ -226,8 +226,8 @@ secrets wrapper.
 cd /opt/stax/websites/demo && docker compose -f docker-compose.demo.yml down   # the old demo, if its file is still there; else: docker rm -f stax-demo-web-1 stax-demo-db-1
 cd /opt/stax/deploy
 demo() { docker compose -f compose.yml -f compose.demo.yml -f compose.demo-traefik.yml "$@"; }
-export BACKEND_IMAGE=ghcr.io/dougdaulton/stax-backend:$IMAGE_TAG
-export FRONTEND_IMAGE=ghcr.io/dougdaulton/stax-frontend:$IMAGE_TAG
+export BACKEND_IMAGE=ghcr.io/tortu-community/stax-backend:$IMAGE_TAG
+export FRONTEND_IMAGE=ghcr.io/tortu-community/stax-frontend:$IMAGE_TAG
 export SECRET_KEY="$(op read "op://<vault ID>/stax-demo/SECRET_KEY")"
 export CONNECTIONS_MASTER_KEY="$(op read "op://<vault ID>/stax-demo/CONNECTIONS_MASTER_KEY")"
 demo pull
