@@ -230,8 +230,8 @@ export BACKEND_IMAGE=ghcr.io/tortu-community/stax-backend:$IMAGE_TAG
 export FRONTEND_IMAGE=ghcr.io/tortu-community/stax-frontend:$IMAGE_TAG
 export SECRET_KEY="$(op read "op://<vault ID>/stax-demo/SECRET_KEY")"
 export CONNECTIONS_MASTER_KEY="$(op read "op://<vault ID>/stax-demo/CONNECTIONS_MASTER_KEY")"
-demo pull
-demo up -d --remove-orphans
+demo pull backend frontend migrate   # app images only, never db
+demo up -d --remove-orphans         # first switch only: clears the old demo's containers
 unset SECRET_KEY CONNECTIONS_MASTER_KEY
 ```
 
@@ -283,12 +283,17 @@ published images for its SHA:
 git -C /opt/stax pull
 export IMAGE_TAG=<merge commit SHA>
 prod() { ../scripts/with-secrets.sh docker compose -f compose.yml -f compose.prod.yml -f compose.traefik.yml "$@"; }
-prod pull && prod up -d
+prod pull backend frontend migrate && prod up -d
 curl -fsS https://stax.team/api/v1/health
 ```
 
-Then the demo, as in step 8 (`demo pull && demo up -d`), and the checks in
-step 9.
+Pull only the app images. `db` and `backup` run the floating tag
+`postgres:16-alpine`, so a bare `pull` would fetch whatever Postgres is newest
+and `up -d` would then recreate both on it. Before `up -d`, a `--dry-run`
+should show `db` and `backup` as `Running`.
+
+Then the demo, the same way (`demo pull backend frontend migrate && demo up -d`,
+without `--remove-orphans`), and the checks in step 9.
 
 **Rollback:** run the same commands with the previous SHA. Migrations only go
 forward, so if the bad release added one, restore from `deploy/backups/`
